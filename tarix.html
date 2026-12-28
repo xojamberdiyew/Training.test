@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yangi tarix — Yakuniy Nazorat Trenajyori</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --border: #334155;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 20px 14px; line-height: 1.5; }
+    .container { width: 100%; max-width: 820px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); }
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { font-size: 1.65rem; margin-bottom: 6px; }
+    .header p { color: var(--muted); font-size: 0.95rem; }
+    .lang-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 18px; }
+    .lang-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+    .lang-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn { border: none; border-radius: 10px; padding: 10px 16px; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--card-hover); color: var(--text); border: 1px solid var(--border); }
+    .btn-warning { background: var(--warning-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .btn-danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .grid-subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .subj-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .subj-card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .subj-card p { color: var(--muted); font-size: 0.84rem; }
+    .badge { background: var(--card-hover); color: var(--muted); padding: 3px 9px; border-radius: 999px; font-size: 0.8rem; display: inline-block; }
+    .quiz-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .progress-wrap { width: 100%; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+    .meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--muted); margin-bottom: 12px; }
+    .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; white-space: pre-wrap; }
+    .tr-box { display: none; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.35); color: #bfdbfe; padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 12px; }
+    .tr-box.show { display: block; }
+    .hint-box { display: none; background: var(--warning-bg); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; padding: 11px 14px; border-radius: 10px; font-size: 0.9rem; margin-bottom: 14px; }
+    .hint-box.show { display: block; }
+    .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .option-btn { width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 12px 15px; border-radius: 10px; font-size: 0.95rem; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .option-key { min-width: 24px; height: 24px; border-radius: 6px; background: var(--card-hover); color: var(--muted); font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .option-btn.correct { background: var(--success-bg); border-color: var(--success); color: #a7f3d0; }
+    .option-btn.correct .option-key { background: var(--success); color: #fff; }
+    .option-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: #fecaca; }
+    .option-btn.wrong .option-key { background: var(--danger); color: #fff; }
+    .explanation-box { display: none; background: var(--bg); border-left: 4px solid var(--primary); padding: 12px 14px; border-radius: 8px; font-size: 0.92rem; color: #cbd5e1; margin-bottom: 16px; }
+    .explanation-box.show { display: block; }
+    .quiz-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+    .stat-val { font-size: 1.5rem; font-weight: 700; }
+    .green { color: var(--success); } .red { color: var(--danger); } .blue { color: #60a5fa; }
+    @media (max-width: 560px) {
+      .card { padding: 16px; }
+      .result-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="start-screen" class="card">
+      <div class="header">
+        <h1>🏛 Yangi tarix</h1>
+        <p>Yakuniy nazorat testlari — jami <strong>200</strong> ta savol</p>
+      </div>
+      <div class="lang-bar">
+        <button class="lang-btn active" data-lang="uz" onclick="setLang('uz')">🇺🇿 O‘zbekcha</button>
+        <button class="lang-btn" data-lang="ru" onclick="setLang('ru')">🇷🇺 Русский</button>
+        <button class="lang-btn" data-lang="en" onclick="setLang('en')">🇬🇧 English</button>
+      </div>
+      <div class="controls-row">
+        <a href="index.html" class="btn btn-secondary">← Bosh sahifa</a>
+        <button id="start-btn" class="btn btn-primary" style="flex:1;">Testni boshlash (200 ta)</button>
+        <button id="mistakes-btn" class="btn btn-danger hidden">Xatolar (<span id="mistakes-count">0</span>)</button>
+      </div>
+      <div style="text-align:center;">
+        <button id="clear-mistakes-btn" class="btn btn-secondary btn-sm hidden">Xatolar tarixini tozalash</button>
+      </div>
+    </div>
+
+    <div id="quiz-screen" class="card hidden">
+      <div class="quiz-top">
+        <div class="top-actions">
+          <button id="back-btn" class="btn btn-secondary btn-sm">← Sozlamalarga qaytish</button>
+          <button id="hint-btn" class="btn btn-warning btn-sm">💡 Podskazka</button>
+          <button id="tr-toggle-btn" class="btn btn-secondary btn-sm">🌐 Tarjima</button>
+        </div>
+        <span id="score-pill" class="badge">To‘g‘ri: 0 | Xato: 0</span>
+      </div>
+      <div class="lang-bar" style="margin-bottom:12px;">
+        <button class="lang-btn active" data-lang="uz" onclick="setLang('uz')">🇺🇿 UZ</button>
+        <button class="lang-btn" data-lang="ru" onclick="setLang('ru')">🇷🇺 RU</button>
+        <button class="lang-btn" data-lang="en" onclick="setLang('en')">🇬🇧 EN</button>
+      </div>
+      <div class="progress-wrap"><div id="progress-bar" class="progress-bar"></div></div>
+      <div class="meta-row">
+        <span id="q-num-badge" class="badge">Yangi tarix</span>
+        <span id="question-counter">1 / 200</span>
+      </div>
+      <div id="question-text" class="question-text"></div>
+      <div id="tr-box" class="tr-box"></div>
+      <div id="hint-box" class="hint-box"></div>
+      <div id="options-list" class="options-list"></div>
+      <div id="explanation-box" class="explanation-box"></div>
+      <div class="quiz-footer">
+        <span style="color:var(--muted);font-size:0.8rem;">1–4 tanlash · H podskazka · Enter keyingi</span>
+        <button id="next-btn" class="btn btn-primary" disabled>Keyingi savol →</button>
+      </div>
+    </div>
+
+    <div id="result-screen" class="card hidden" style="text-align:center;">
+      <div class="header">
+        <h1>🏁 Natija</h1>
+        <p id="result-msg"></p>
+      </div>
+      <div class="result-stats">
+        <div class="stat-box"><div id="res-correct" class="stat-val green">0</div><div style="color:var(--muted);font-size:0.82rem;">To‘g‘ri</div></div>
+        <div class="stat-box"><div id="res-wrong" class="stat-val red">0</div><div style="color:var(--muted);font-size:0.82rem;">Xato</div></div>
+        <div class="stat-box"><div id="res-percent" class="stat-val blue">0%</div><div style="color:var(--muted);font-size:0.82rem;">Foiz</div></div>
+      </div>
+      <div class="controls-row" style="justify-content:center;">
+        <button id="retry-btn" class="btn btn-primary">Qayta boshlash</button>
+        <a href="index.html" class="btn btn-secondary">Bosh sahifa</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+  {
+    "id": "yt_1",
+    "question": "Xorazm Ma’mun akademiyasining 1000 yilligi nishonlandi.",
+    "options": [
+      "2006 yil",
+      "1999-yil",
+      "1997-yil",
+      "2017-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_2",
+    "question": "Marg‘ilon shahrining 2000 - yillik yubileyi o‘tkazildi.",
+    "options": [
+      "2007 yil",
+      "1994-yil",
+      "1997-yil",
+      "2015-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_3",
+    "question": "Davlat va jamiyat hayotining eng muhimmasalalari xalq muhokamasiga qo’yilishi qanday ataladi?",
+    "options": [
+      "Umumxalq saylovi",
+      "Ombudsman",
+      "Muqobil saylov",
+      "Referendum"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_4",
+    "question": "Quyidagi qaysi voqea oldin sodir bo’lgan?",
+    "options": [
+      "Davlat bayrog’ini qabul qilinishi",
+      "Konstitutsiyaning qabul qilinishi",
+      "Mustaqilik deklaratsiyasi qabul qilinishi",
+      "Davlat madhiyasi qabul qilinishi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_5",
+    "question": "Yurtimizda Imom al-Buxoriyning 1125, al-Farg’oniyning 1200 yillik yubileylari qachon nishonlangan edi?",
+    "options": [
+      "1996 yilda",
+      "2000 yilda",
+      "1998 yilda",
+      "2001 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_6",
+    "question": "Toshkentda Amir Temur haykali qachon ochilgan edi?",
+    "options": [
+      "1993 yilda",
+      "1991 yilda",
+      "1996 yilda",
+      "1995 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_7",
+    "question": "1991 yilda yurtimizda qaysi allomaning 550 yilligi nishonlangan edi?",
+    "options": [
+      "Alisher Navoiy",
+      "Bobur",
+      "Mirzo Ulug’bek",
+      "Farg’oniy"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_8",
+    "question": "O’zbekiston Konstitutsiyasi ...",
+    "options": [
+      "bo’lim, bob, moddalarga bo’lingan",
+      "bob, bo’lim, moddalarga bo’lingan",
+      "modda, bo’lim va boblarga bo’lingan",
+      "modda, bob va bo’limlarga bo’lingan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_9",
+    "question": "O’zbekiston Konstitutsiyasining kirish qismi qanday nomlanadi?",
+    "options": [
+      "So’z boshi",
+      "Muqaddima",
+      "Asosnoma",
+      "Referendum"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_10",
+    "question": "Kimlar O’zbekiston fuqorolari hisoblanadi:",
+    "options": [
+      "millatidan qat’iy nazar O’zbekistonda doimiy istiqomat qiladiganlar",
+      "O’zbekiston xududida 5 yildan ortiq yashaganlar",
+      "faqat o‘zbeklar",
+      "18 yoshdan oshganlar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_11",
+    "question": "O’zbekiston Qurolli Kuchlarining Oliy Bosh Qo‘mondoni kim:",
+    "options": [
+      "Prezident",
+      "Oliy Majlis raisi",
+      "Bosh vazir",
+      "Mudofaa vaziri"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_12",
+    "question": "SSSRda va O’zbekistonda qayta qurish qachon boshlangan:",
+    "options": [
+      "1985 yilda",
+      "1991 yilda",
+      "1990 yilda",
+      "1983 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_13",
+    "question": "O’zbekiston Konstitutsiyasida davlatimizning nomi qanday ataladi:",
+    "options": [
+      "O’zbekiston Respublikasi",
+      "O’zbekiston Xalq Demokratik Respublikasi",
+      "O’zbekiston Demokratik Respublikasi",
+      "O’zbekiston Xalk Respublikasi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_14",
+    "question": "«Demokratiya» so’zining grekchadan aniq tarjimasini aniqlang.",
+    "options": [
+      "«shaxs erkinligi»",
+      "«xalq erkinligi»",
+      "«xalq hokimiyati»",
+      "«teng huquqlilik»"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_15",
+    "question": "O’zbekiston Respublikasi Konstitutsiyasiga muvofiq mahalliy davlat hokimiyati qaysi organlarga bo’lindi?",
+    "options": [
+      "mahalliy va sud hokimiyatiga",
+      "viloyat va qonun chiqaruvchi hokimiyatga",
+      "ma’muriy va iqtisodiy hokimiyatiga",
+      "vakillik va ijroiya hokimiyatiga"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_16",
+    "question": "“O’zbekiston Respublikasining Davlat Mustaqilligi asoslari to‘g‘risida”gi qonun nechta moddadan iborat.",
+    "options": [
+      "16 moddadan",
+      "17moddadan",
+      "18 moddadan",
+      "12 moddadan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_17",
+    "question": "“Buyuk kelajagimizni mard va oliyjanob xalqimiz bilan quramiz” asari muallifi kim?",
+    "options": [
+      "SH.M.Mirziyoyev",
+      "I.A.Karimov",
+      "I.Xaqqul",
+      "A.Oripov"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_18",
+    "question": "O’zbekiston Respublikasi milliy valyuta - so’m qachon muomalaga kiritilgan?",
+    "options": [
+      "1994 yil 1 iyul",
+      "1992 17 oktabr",
+      "1997 yil 1 dekabr",
+      "1989 yil 12 sentabr"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_19",
+    "question": "O’zbekiston Respublikasi Davlat Konstitutsiyasi qabul qilingan kundan 2 kun o'tib qanday kunni nishonlaymiz?",
+    "options": [
+      "O’zbekiston Respublikasi Davlat madhiyasi qabul qilingan kunni",
+      "O’zbekiston Respublikasi Davlat gerbi qabul qilingan kunni",
+      "O’zbekiston Respublikasi Davlat bayrog’i qabul qilingan kunni",
+      "“Yoshlar kuni”"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_20",
+    "question": "Shavkat Mirziyoyev tomonidan ijtimoiy, ma’naviy-ma’rifiy sohalardagi sa’y-harakatlarni tizimli asosda yo’lga qo’yish bo’yicha nechta muhim tashabbus tuzilgan?",
+    "options": [
+      "5 ta",
+      "4 ta",
+      "8 ta",
+      "7 ta"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_21",
+    "question": "Nechanchi tashabbus xotin-qizlarni ish bilan ta’minlash masalalarini nazarda tutadi?",
+    "options": [
+      "5-tashabbus",
+      "4-tashabbus",
+      "1-tashabbus",
+      "3-tashabbus"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_22",
+    "question": "Mamlakatimizda “Yoshlar kuni” qaysi sanada nishonlanadi?",
+    "options": [
+      "30-iyun",
+      "1 aprel",
+      "20 mart",
+      "1 may"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_23",
+    "question": "”Afsuski, yurtimiz tarixini o‘rganishda o‘tgan davrlarda arxeologik tadqiqotlar etarli darajada olib borilmadi. Shuning uchun Fanlar akademiyasining Arxeologiya va San’atshunoslik institutlari faoliyatini, oliy o‘quv yurtlari va muzeylardagi arxeologik izlanishlarni chet ellik hamkorlar bilan birga tashkil etish zarur” fikr muallifi kim?",
+    "options": [
+      "SH.M.Mirziyoyev",
+      "I.A.Karimov",
+      "A.Temur",
+      "A.Oripov"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_24",
+    "question": "“O’zbekiston Respublikasi “Mustaqillik deklaratsiya”si qanday hujjat vazifasini o’tadi.",
+    "options": [
+      "Konstitutsiya vazifasini",
+      "Oliy Konstitutsiyaviy sudlar faoliyatini muvofiqlashtiruvchi hujjat vazifasini",
+      "Inson xuquqlarini tartibga soluvchi hujjat vazifasini",
+      "Ozbekiston Respublikasi qononuni va qonunosti hujjatlari vazifasini."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_25",
+    "question": "O‘zbekiston Respublikasining BMT a’zoligiga qabul qilingan sanani aniqlang",
+    "options": [
+      "1992 yil 2-mart",
+      "1990 yil 2-mart",
+      "1991 yil 22-mart",
+      "a’zo bo’lmagan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_26",
+    "question": "Mamlakatimizda qachondan boshlab “O’lim” jazosi bekor qilindi.",
+    "options": [
+      "2008 yildan boshlab",
+      "2006 yildan boshlab",
+      "2007 yildan boshlab",
+      "2010 yildan boshlab"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_27",
+    "question": "«O‘zbekiston Respublikasi 1991 yildan 2016 yilga qadar» qanday strategiya asosida rivojlanib bordi.",
+    "options": [
+      "O`zbek modeli",
+      "Harakarlar strategiyasi",
+      "Yangi Taraqqiyot dasturi",
+      "Yangi Ozbekiston yangicha dunyoqarash konsepsiyasi."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_28",
+    "question": "SH.M.Mirziyoyev O’zbekiston Respublikasi Prezidenligiga nomzod vakil sifatida qaysi partiya dasturini himoya qilib chiqdi.",
+    "options": [
+      "O’z Lidep",
+      "XDP",
+      "Adolat sotsial",
+      "Eko partiya"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_29",
+    "question": "1992 yil Prezident Farmoni bilan...................................umumxalq bayrami deb e’lon qilindi. 2018 yildan boshlab, bu bayram kunlari uchun 3 kun nishonlash imkoniyati yaratildi",
+    "options": [
+      "Ramazon va Qurbon hayit kunlari",
+      "Yangi yil bayrami",
+      "Muzeylar kuni",
+      "Navro’z bayrami"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_30",
+    "question": "Yurtimizda qancha millat va elatlar istiqomat qilishadi",
+    "options": [
+      "130 dan ortiq",
+      "100 dan ortiq",
+      "120 dan ortiq",
+      "150 dan ortiq"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_31",
+    "question": "2023 yil 9 iyulda",
+    "options": [
+      "O’zbekiston Respublikasi Prezidentligiga saylov bo’lib o’tdi",
+      "O’zbekiston Respublikasi Konstitutsiyasi qabul qilindi",
+      "Oliy Majlis faoliyati muvofiqlashtirildi",
+      "Yoshlar masalalari bo’yicha kopsepsiya qabul qilindi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_32",
+    "question": "Davlatchiligimiz tarixida muhim rol o‘ynagan, davlat tuzumi va boshqarish tizimining takomillashuvida kimning davlati alohida ahamiyat kasb etadi",
+    "options": [
+      "Amir Temur davlati",
+      "To’maris tuzgan davlat",
+      "Aleksandr Makedonskiy davlati",
+      "Xorazmshoxlar davlati"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_33",
+    "question": "Oliy Majlis Qonunni ijro etish palatsi tarkibini ko’rsating.",
+    "options": [
+      "Quyi palata",
+      "Yuqori palata",
+      "Vazirlar Maxkamasi",
+      "Oliy hokimiyat organi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_34",
+    "question": "1983 yil sentyabrda SSSR Bosh prokurori A.Rekunkov topshirig‘iga ko‘ra, SSSR Prokuraturasining alohida muhim ishlar bo‘yicha tergovchisiT.Gdlyan boshchiligida mamlakatning turli mintaqalaridan to‘plangan 200 kishidan iborat tergov guruhi tuzilib, O’zbekistonda to’qib chiqarilgan qaysi jinoiy ishni boshlaydi",
+    "options": [
+      "“Paxta ishi”, “O’zbeklar ishi”",
+      "Millatchilarga qarshi",
+      "\"Sotsializm mustahkamlanib borgan sari sinfiy kurash keskinlashib boradi\"",
+      "Poraxo’rlikka qarshi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_35",
+    "question": "O‘zbekiston Respublikasi Davlat gerbi Oliy kengashning qachon qabul qilingan?",
+    "options": [
+      "1992 yil 2 iyul",
+      "1992 yil 8 dekabr",
+      "1992 yil 10 dekabr",
+      "1991 yil 18 noyabr"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_36",
+    "question": "O’zbekiston Respublikasining madhiyasini kim bastalagan.",
+    "options": [
+      "M.Burxonov",
+      "A.Oripov",
+      "N.Usmon",
+      "M.Yusuf"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_37",
+    "question": "O‘zbekiston Respublikasi Konstitutsiyasining 121-moddasiga ko‘ra hokimlarning vakolat muddati necha yil..",
+    "options": [
+      "5 yil",
+      "8 yil",
+      "3 yil",
+      "6 yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_38",
+    "question": "1991-yili qaysi partiya ta'sis etildi.",
+    "options": [
+      "XDP",
+      "Fidokorlar",
+      "Milliy tiklanish",
+      "Adolat"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_39",
+    "question": "1996-yil kimning 660 yilligi keng miqyosda nishonlandi.",
+    "options": [
+      "A.Temur",
+      "ANavoiy",
+      "M. Yusuf",
+      "M.Ulugbek"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_40",
+    "question": "Mamlakatimizda 2023 yil 30 aprel kuni qanday tarixiy voqea yuz berdi.",
+    "options": [
+      "Referendum o’tkazilib yangi taxrirdagi konstitutsiya xalq ommasi e’tiboriga taqdim qilindi.",
+      "O’zbekiston Respublikasi Prezidentligiga saylov o’tkazildi.",
+      "Oliy Majlis deputatlari vakolatlari qayta ko’rib chiqilib kengaytirildi.",
+      "Ozbekiston Respublikasi “Yoshlar to’grisida” gi qonun keng jamoatchilik e’tiboriga havola qilindi."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_41",
+    "question": "Harakatlar strategiyasining to’rtinchi ustuvor yo’nalishi quyidagi qaysi javobda keltirilgan?",
+    "options": [
+      "Ijtimoiy sohani rivojlantirish",
+      "Davlat va jamiyat qurilish tizimini takomillashtirish",
+      "Iqtisodiyotni rivojlantirish va liberallashtirish",
+      "Qonun ustuvorligini ta’minlash va sud-huquq tizimini yanada isloh qilish"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_42",
+    "question": "“Harakatlar strategiyasidan — Taraqqiyot strategiyasi sari” tamoyili O‘zbekiston taraqqiyotining qaysi davrlarini ko‘zda tutadi?",
+    "options": [
+      "2022-2026 yillar",
+      "2017-2021 yillar",
+      "2016-2017 yillar",
+      "2016-2022 yillar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_43",
+    "question": "1991 yil 18 noyabrda O’zbekiston Respublikasining qaysi davlat ramzi qabul qilingan edi?",
+    "options": [
+      "davlat bayrog’i",
+      "davlat gerbi",
+      "davlat madhiyasi",
+      "Konstitutsiya"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_44",
+    "question": "1992 yil 10 dekabrda O’zbekiston Respublikasining qaysi davlat ramzi qabul qilingan edi?",
+    "options": [
+      "davlat madhiyasi",
+      "davlat gerbi",
+      "Konstitutsiya",
+      "davlat bayrog’i"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_45",
+    "question": "O’zbekistonda “O’zbek tiliga davlat tili maqomini berish to’g’risida”gi Qonun qachon qabul qilingan edi?",
+    "options": [
+      "1989 yil 21 oktyabrda",
+      "1990 yil 20 iyunda",
+      "1991 yil 18 noyabrda",
+      "1990 yil 24 martda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_46",
+    "question": "Shavkat Mirziyoyev tomonidan ijtimoiy, ma’naviy-ma’rifiy sohalardagi sa’y-harakatlarni tizimli asosda yo’lga qo’yish bo’yicha nechta muhim tashabbus tuzilgan?",
+    "options": [
+      "5 ta",
+      "4 ta",
+      "8 ta",
+      "7 ta"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_47",
+    "question": "Quyidagi qaysi voqea oldin sodir bo’lgan?",
+    "options": [
+      "Davlat bayrog’ini qabul qilinishi",
+      "Konstitutsiyaning qabul qilinishi",
+      "Mustaqilik deklaratsiyasi qabul qilinishi",
+      "Davlat madhiyasi qabul qilinishi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_48",
+    "question": "Yurtimizda Imom al-Buxoriyning 1125, al-Farg’oniyning 1200 yillik yubileylari qachon nishonlangan edi?",
+    "options": [
+      "1996 yilda",
+      "2000 yilda",
+      "1998 yilda",
+      "2001 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_49",
+    "question": "Toshkentda Amir Temur haykali qachon ochilgan edi?",
+    "options": [
+      "1993 yilda",
+      "1991 yilda",
+      "1996 yilda",
+      "1995 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_50",
+    "question": "1991 yilda yurtimizda qaysi allomaning 550 yilligi nishonlangan edi?",
+    "options": [
+      "Alisher Navoiy",
+      "Bobur",
+      "Mirzo Ulug’bek",
+      "Farg’oniy"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_51",
+    "question": "O’zbekiston Konstitutsiyasi ...",
+    "options": [
+      "bo’lim, bob, moddalarga bo’lingan",
+      "bob, bo’lim, moddalarga bo’lingan",
+      "modda, bo’lim va boblarga bo’lingan",
+      "modda, bob va bo’limlarga bo’lingan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_52",
+    "question": "O’zbekiston Konstitutsiyasining kirish qismi qanday nomlanadi?",
+    "options": [
+      "So’z boshi",
+      "Muqaddima",
+      "Asosnoma",
+      "Referendum"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_53",
+    "question": "Kimlar O’zbekiston fuqorolari hisoblanadi:",
+    "options": [
+      "millatidan qat’iy nazar O’zbekistonda doimiy istiqomat qiladiganlar",
+      "O’zbekiston xududida 5 yildan ortiq yashaganlar",
+      "faqat o‘zbeklar",
+      "18 yoshdan oshganlar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_54",
+    "question": "O’zbekiston Qurolli Kuchlarining Oliy Bosh Qo‘mondoni kim:",
+    "options": [
+      "Prezident",
+      "Oliy Majlis raisi",
+      "Bosh vazir",
+      "Mudofaa vaziri"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_55",
+    "question": "SSSRda va O’zbekistonda qayta qurish qachon boshlangan:",
+    "options": [
+      "1985 yilda",
+      "1991 yilda",
+      "1990 yilda",
+      "1983 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_56",
+    "question": "O’zbekiston Konstitutsiyasida davlatimizning nomi qanday ataladi:",
+    "options": [
+      "O’zbekiston Respublikasi",
+      "O’zbekiston Xalq Demokratik Respublikasi",
+      "O’zbekiston Demokratik Respublikasi",
+      "O’zbekiston Xalk Respublikasi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_57",
+    "question": "Quyidagi qaysi voqea oldin sodir bo’lgan?",
+    "options": [
+      "Davlat bayrog’ini qabul qilinishi",
+      "Konstitutsiyaning qabul qilinishi",
+      "Mustaqilik deklaratsiyasi qabul qilinishi",
+      "Davlat madhiyasi qabul qilinishi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_58",
+    "question": "Yurtimizda Imom al-Buxoriyning 1125, al-Farg’oniyning 1200 yillik yubileylari qachon nishonlangan edi?",
+    "options": [
+      "1996 yilda",
+      "2000 yilda",
+      "1998 yilda",
+      "2001 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_59",
+    "question": "Toshkentda Amir Temur haykali qachon ochilgan edi?",
+    "options": [
+      "1993 yilda",
+      "1991 yilda",
+      "1996 yilda",
+      "1995 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_60",
+    "question": "1991 yilda yurtimizda qaysi allomaning 550 yilligi nishonlangan edi?",
+    "options": [
+      "Alisher Navoiy",
+      "Bobur",
+      "Mirzo Ulug’bek",
+      "Farg’oniy"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_61",
+    "question": "O’zbekiston Konstitutsiyasi ...",
+    "options": [
+      "bo’lim, bob, moddalarga bo’lingan",
+      "bob, bo’lim, moddalarga bo’lingan",
+      "modda, bo’lim va boblarga bo’lingan",
+      "modda, bob va bo’limlarga bo’lingan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_62",
+    "question": "O’zbekiston Konstitutsiyasining kirish qismi qanday nomlanadi?",
+    "options": [
+      "So’z boshi",
+      "Muqaddima",
+      "Asosnoma",
+      "Referendum"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_63",
+    "question": "Kimlar O’zbekiston fuqorolari hisoblanadi:",
+    "options": [
+      "millatidan qat’iy nazar O’zbekistonda doimiy istiqomat qiladiganlar",
+      "O’zbekiston xududida 5 yildan ortiq yashaganlar",
+      "faqat o‘zbeklar",
+      "18 yoshdan oshganlar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_64",
+    "question": "O’zbekiston Qurolli Kuchlarining Oliy Bosh Qo‘mondoni kim:",
+    "options": [
+      "Prezident",
+      "Oliy Majlis raisi",
+      "Bosh vazir",
+      "Mudofaa vaziri"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_65",
+    "question": "SSSRda va O’zbekistonda qayta qurish qachon boshlangan:",
+    "options": [
+      "1985 yilda",
+      "1991 yilda",
+      "1990 yilda",
+      "1983 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_66",
+    "question": "O’zbekiston Konstitutsiyasida davlatimizning nomi qanday ataladi:",
+    "options": [
+      "O’zbekiston Respublikasi",
+      "O’zbekiston Xalq Demokratik Respublikasi",
+      "O’zbekiston Demokratik Respublikasi",
+      "O’zbekiston Xalk Respublikasi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_67",
+    "question": "Harakatlar strategiyasi qachon Prezident tomonidan tasdiqlandi?",
+    "options": [
+      "2017-yil 7-fevral",
+      "2016-yil 7-fevral",
+      "2016-yil 8-fevral",
+      "2017-yil 6-dekabr"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_68",
+    "question": "“O’zbekiston Respublikasini yanada rivojlantirish bo’yicha harakatlar strategiyasi to’g’risida”gi farmoni nechanchi yillarga mo’ljallangan dastur?",
+    "options": [
+      "2017-2021 yillar",
+      "2018-2021 yillar",
+      "2017-2030 yillar",
+      "2017-2025 yillar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_69",
+    "question": "2016 yil 4-dekabrda bo‘lib o‘tgan Prezident saylovlarida SH.M.Mirziyoyev qaysi partiyadan nomzod sifatida ko‘rsatilgan edi?",
+    "options": [
+      "O‘zbekiston Liberal-demokratik partiyasidan",
+      "Xalq demokratik partiyasidan",
+      "Adolat sotsial-demokratik partiyasidan",
+      "Milliy tiklanish partiyasidan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_70",
+    "question": "Yangi O’zbekistonning taraqqiyot strategiyasi nechta maqsaddan iborat?",
+    "options": [
+      "100",
+      "98",
+      "90",
+      "120"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_71",
+    "question": "Harakatlar strategiyasining beshinchi ustuvor yo’nalishi quyidagi qaysi javobda keltirilgan?",
+    "options": [
+      "Xavfsizlik, diniy bag‘rikenglik va millatlararo totuvlik, o‘zaro manfaatli va amaliy tashqi siyosat",
+      "Iqtisodiyotni rivojlantirish va liberallashtirish",
+      "Qonun ustuvorligini ta’minlash va sud-huquq tizimini yanada isloh qilish",
+      "Davlat va jamiyat qurilish tizimini takomillashtirish"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_72",
+    "question": "1992 yil 2 martda –...",
+    "options": [
+      "O‘zbekiston BMTga qabul qilindi.",
+      "Mustaqil davlatlar hamdo‘stligini tuzish haqidagi shartnoma imzolandi.",
+      "Frantsiyada O‘zbekiston madaniyati kunlari ochildi.",
+      "Mustaqil davlatlar hamdo‘stligini tuzish haqidagi shartnoma bekor qilindi."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_73",
+    "question": "O`zbekistonda qachondan boshlab Prezidentlik joriy etilgan?",
+    "options": [
+      "1990 yil 24 mart",
+      "1991 yil 24 may",
+      "1990 yil 31 avgust",
+      "1992 yil 29 avgust"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_74",
+    "question": "O’zbekistonda yoshlar kuni qaysi sanada nishonlanadi?",
+    "options": [
+      "30- iyun",
+      "21-dekabr",
+      "21-oktyabr",
+      "10-fevral"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_75",
+    "question": "Quyidagi qaysi qatorda harakatlar strategiyasining uchinchi ustuvor yo’nalishi keltirilgan?",
+    "options": [
+      "Iqtisodiyotni rivojlantirish va liberallashtirish",
+      "Xavfsizlik, diniy bag’rikenglik va millatlararo totuvlik, o’zaro manfaatli va amaliy tashqi siyosat",
+      "Ijtimoiy sohani rivojlantirish",
+      "Qonun ustuvorligini ta’minlash va sud-huquq tizimini yanada isloh qilish"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_76",
+    "question": "Quyidagi qaysi qatorda harakatlar strategiyasining ikkinchi ustuvor yo’nalishi keltirilgan?",
+    "options": [
+      "Qonun ustuvorligini ta’minlash va sud-huquq tizimini yanada isloh qilish",
+      "Xavfsizlik, diniy bag’rikenglik va millatlararo totuvlik, o’zaro manfaatli va amaliy tashqi siyosat",
+      "Ijtimoiy sohani rivojlantirish",
+      "Davlat va jamiyat qurilish tizimini takomillashtirish"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_77",
+    "question": "Quyidagi qaysi qatorda harakatlar strategiyasining birinchi ustuvor yo’nalishi keltirilgan?",
+    "options": [
+      "Davlat va jamiyat qurilish tizimini takomillashtirish",
+      "Xavfsizlik, diniy bag’rikenglik va millatlararo totuvlik, o’zaro manfaatli va amaliy tashqi siyosat",
+      "Ijtimoiy sohani rivojlantirish",
+      "Qonun ustuvorligini ta’minlash va sud-huquq tizimini yanada isloh qilish"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_78",
+    "question": "O’zbekiston fuqarolari necha yoshdan Oliy Majlisga saylanishlari mumkin:",
+    "options": [
+      "25 yoshdan",
+      "18 yoshdan",
+      "23 yoshdan",
+      "21 yoshdan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_79",
+    "question": "SSSRda va O’zbekistonda qayta qurish qachon boshlangan:",
+    "options": [
+      "1985 yilda",
+      "1991 yilda",
+      "1990 yilda",
+      "1983 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_80",
+    "question": "O’zbekiston Konstitutsiyasida davlatimizning nomi qanday ataladi:",
+    "options": [
+      "O’zbekiston Respublikasi",
+      "O’zbekiston Xalq Demokratik Respublikasi",
+      "O’zbekiston Demokratik Respublikasi",
+      "O’zbekiston Xalk Respublikasi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_81",
+    "question": "«O‘zbekiston Respublikasi 1991 yildan 2016 yilga qadar» qanday strategiya asosida rivojlanib bordi.",
+    "options": [
+      "O`zbek modeli",
+      "Harakarlar strategiyasi",
+      "Yangi Taraqqiyot dasturi",
+      "Yangi Ozbekiston yangicha dunyoqarash konsepsiyasi."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_82",
+    "question": "“O’zbekiston Respublikasi “Mustaqillik deklaratsiya”si qanday hujjat vazifasini o’tadi.",
+    "options": [
+      "Konstitutsiya vazifasini",
+      "Oliy Konstitutsiyaviy sudlar faoliyatini muvofiqlashtiruvchi hujjat vazifasini",
+      "Inson xuquqlarini tartibga soluvchi hujjat vazifasini",
+      "Ozbekiston Respublikasi qononuni va qonunosti hujjatlari vazifasini."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_83",
+    "question": "Mamlakatimizda qachondan boshlab “O’lim” jazosi bekor qilindi.",
+    "options": [
+      "2008 yildan boshlab",
+      "2006 yildan boshlab",
+      "2007 yildan boshlab",
+      "2010 yildan boshlab"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_84",
+    "question": "O‘zbekiston Respublikasida Saylovlar kim tomonidan tashkil qilinadi?",
+    "options": [
+      "Markaziy saylov komissiyasi tomonidan",
+      "Prezident tomonidan",
+      "Oliy Majlis tomonidan",
+      "Fuqarolar yig’inlari tomonidan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_85",
+    "question": "O‘zbekiston Respublikasida necha yoshga to’lgan shaxslar saylash huquqiga ega?",
+    "options": [
+      "18",
+      "16",
+      "21",
+      "25"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_86",
+    "question": "1992 yil 10 dekabrda O’zbekiston Respublikasining qaysi davlat ramzi qabul qilingan edi?",
+    "options": [
+      "davlat madhiyasi",
+      "davlat gerbi",
+      "Konstitutsiya",
+      "davlat bayrog’i"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_87",
+    "question": "“Paxta ishi” deb atalgan siyosiy qatag’onlar davrida 1983-yilda tuzulgan tergov guruhining rahbarlari kim edi?",
+    "options": [
+      "T.X.Gdlyan va N.V.Ivanov",
+      "T.X. Tuxugov. N.V. Ivanov",
+      "T.X.Gdlyan va T.X.Tuxugov",
+      "T.X.Gdlyan va A.D.Molotov"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_88",
+    "question": "O‘zbekiston Respublikasi Vazirlar Mahkamasining «Amir Temur tavalludining 660 yilligini nishonlash to‘g‘risida»gi qaroriga asosan, nechanchi yilda sohibqiron Amir Temurning 660 yilligi tantanalari o‘tkazildi?",
+    "options": [
+      "1996- yilda",
+      "1993- yilda",
+      "1992- yilda",
+      "1994- yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_89",
+    "question": "O’zbekiston Konstitutsiyasining kirish qismi qanday nomlanadi?",
+    "options": [
+      "So’z boshi",
+      "Muqaddima",
+      "Asosnoma",
+      "Referendum"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_90",
+    "question": "Yoshlarga oid davlat siyosati to’g’risidagi qonun qachon qabul qilindi?",
+    "options": [
+      "2016 yil",
+      "2015 yil",
+      "2014 yil",
+      "2013 yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_91",
+    "question": "“O’zbekiston Respublikasini yanada rivojlantirish bo’yicha harakatlar strategiyasi to’g’risida”gi farmoni nechanchi yillarga mo’ljallangan dastur?",
+    "options": [
+      "2017-2021 yillar",
+      "2018-2021 yillar",
+      "2017-2030 yillar",
+      "2017-2025 yillar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_92",
+    "question": "O’zbekiston Respublikasining madhiyasini kim bastalagan.",
+    "options": [
+      "M.Burxonov",
+      "A.Oripov",
+      "N.Usmon",
+      "M.Yusuf"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_93",
+    "question": "Hozirgi kunda O’zbekistonda nechta siyosiy partiya faoliyat yuritmoqda?",
+    "options": [
+      "5 ta",
+      "6 ta",
+      "4 ta",
+      "3 ta"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_94",
+    "question": "Qachondan boshlab Oliy Majlisimiz ikki palatali parlament sifatida o’z faoliyatini boshladi?",
+    "options": [
+      "1995-yil",
+      "2005-yil",
+      "2004-yil",
+      "2003-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_95",
+    "question": "O’zbekistonda yoshlar kuni qaysi sanada nishonlanadi?",
+    "options": [
+      "30- iyun",
+      "21-dekabr",
+      "21-oktyabr",
+      "10-fevral"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_96",
+    "question": "Mustaqil O’zbekiston Respublikasida birinchi muqobil prezidentlik saylovlari qachon bo’lib o’tgan edi?",
+    "options": [
+      "1991 yil 29 dekabrda",
+      "1991 yil 31 avgustda",
+      "1990 yil 24 martda",
+      "1991 yil 12 martda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_97",
+    "question": "Yangi O’zbekistonning taraqqiyot strategiyasi nechta ustuvor yo’nalishdan iborat?",
+    "options": [
+      "7",
+      "8",
+      "6",
+      "5"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_98",
+    "question": "O'zbekiston 1992-yil fevral oyida dunyoda tinchlikni mustahkamlash, inson huquqlarini himoya qilish bo'yicha katta tadbirlarni amalga oshirayotgan qaysi nufuzli xalqaro tashkilotga a’zo bo’ldi.",
+    "options": [
+      "Yevropada Xavfsizlik va hamkorliklik tashkilotiga a’zo bo'lib kirdi.",
+      "BRICS",
+      "Shanxay xamkorlik tashkiloti",
+      "Mustaqil Davlatlar Xamdostligi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_99",
+    "question": "O’zbekiston 1991 yil 21-martda qaysi tashkilotga a’zo bo’ldi.",
+    "options": [
+      "Yevropada Xavfsizlik va hamkorliklik tashkilotiga a’zo bo'lib kirdi.",
+      "BMT",
+      "Shanxay xamkorlik tashkiloti",
+      "Mustaqil Davlatlar Xamdostligi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_100",
+    "question": "1992 yil 10 dekabrda O’zbekiston Respublikasining qaysi davlat ramzi qabul qilingan edi?",
+    "options": [
+      "davlat madhiyasi",
+      "davlat gerbi",
+      "Konstitutsiya",
+      "davlat bayrog’i"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_101",
+    "question": "Quyidagi qaysi qatorda harakatlar strategiyasining uchinchi ustuvor yo’nalishi keltirilgan?",
+    "options": [
+      "Xavfsizlik, diniy bag’rikenglik va millatlararo totuvlik, o’zaro manfaatli va amaliy tashqi siyosat",
+      "Ijtimoiy sohani rivojlantirish",
+      "Qonun ustuvorligini ta’minlash va sud-huquq tizimini yanada isloh qilish",
+      "Iqtisodiyotni rivojlantirish va liberallashtirish"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_102",
+    "question": "“Harakatlar strategiyasi” da ijtimoiy sohani rivojlantirish nechanchi yo’nalishda belgilangan.",
+    "options": [
+      "Tortinchi",
+      "Birinchi",
+      "Ikkinchi",
+      "Uchinchi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_103",
+    "question": "Davlat va jamiyat hayotining eng muhimmasalalari xalq muhokamasiga qo’yilishi qanday ataladi?",
+    "options": [
+      "Umumxalq saylovi",
+      "Ombudsman",
+      "Muqobil saylov",
+      "Referendum"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_104",
+    "question": "Quyidagi qaysi voqea oldin sodir bo’lgan?",
+    "options": [
+      "Davlat bayrog’ini qabul qilinishi",
+      "Konstitutsiyaning qabul qilinishi",
+      "Mustaqilik deklaratsiyasi qabul qilinishi",
+      "Davlat madhiyasi qabul qilinishi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_105",
+    "question": "Yurtimizda Imom al-Buxoriyning 1125, al-Farg’oniyning 1200 yillik yubileylari qachon nishonlangan edi?",
+    "options": [
+      "1996 yilda",
+      "2000 yilda",
+      "1998 yilda",
+      "2001 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_106",
+    "question": "Toshkentda Amir Temur haykali qachon ochilgan edi?",
+    "options": [
+      "1993 yilda",
+      "1991 yilda",
+      "1996 yilda",
+      "1995 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_107",
+    "question": "1991 yilda yurtimizda qaysi allomaning 550 yilligi nishonlangan edi?",
+    "options": [
+      "Alisher Navoiy",
+      "Bobur",
+      "Mirzo Ulug’bek",
+      "Farg’oniy"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_108",
+    "question": "O’zbekiston Konstitutsiyasi ...",
+    "options": [
+      "bo’lim, bob, moddalarga bo’lingan",
+      "bob, bo’lim, moddalarga bo’lingan",
+      "modda, bo’lim va boblarga bo’lingan",
+      "modda, bob va bo’limlarga bo’lingan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_109",
+    "question": "O’zbekiston Konstitutsiyasining kirish qismi qanday nomlanadi?",
+    "options": [
+      "So’z boshi",
+      "Muqaddima",
+      "Asosnoma",
+      "Referendum"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_110",
+    "question": "Kimlar O’zbekiston fuqorolari hisoblanadi:",
+    "options": [
+      "millatidan qat’iy nazar O’zbekistonda doimiy istiqomat qiladiganlar",
+      "O’zbekiston xududida 5 yildan ortiq yashaganlar",
+      "faqat o‘zbeklar",
+      "18 yoshdan oshganlar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_111",
+    "question": "O’zbekiston Qurolli Kuchlarining Oliy Bosh Qo‘mondoni kim:",
+    "options": [
+      "Prezident",
+      "Oliy Majlis raisi",
+      "Bosh vazir",
+      "Mudofaa vaziri"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_112",
+    "question": "SSSRda va O’zbekistonda qayta qurish qachon boshlangan:",
+    "options": [
+      "1985 yilda",
+      "1991 yilda",
+      "1990 yilda",
+      "1983 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_113",
+    "question": "O’zbekiston Konstitutsiyasida davlatimizning nomi qanday ataladi:",
+    "options": [
+      "O’zbekiston Respublikasi",
+      "O’zbekiston Xalq Demokratik Respublikasi",
+      "O’zbekiston Demokratik Respublikasi",
+      "O’zbekiston Xalk Respublikasi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_114",
+    "question": "«Demokratiya» so’zining grekchadan aniq tarjimasini aniqlang.",
+    "options": [
+      "«shaxs erkinligi»",
+      "«xalq erkinligi»",
+      "«xalq hokimiyati»",
+      "«teng huquqlilik»"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_115",
+    "question": "O’zbekiston Respublikasi Konstitutsiyasiga muvofiq mahalliy davlat hokimiyati qaysi organlarga bo’lindi?",
+    "options": [
+      "mahalliy va sud hokimiyatiga",
+      "viloyat va qonun chiqaruvchi hokimiyatga",
+      "ma’muriy va iqtisodiy hokimiyatiga",
+      "vakillik va ijroiya hokimiyatiga"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_116",
+    "question": "“O’zbekiston Respublikasining Davlat Mustaqilligi asoslari to‘g‘risida”gi qonun nechta moddadan iborat.",
+    "options": [
+      "16 moddadan",
+      "17moddadan",
+      "18 moddadan",
+      "12 moddadan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_117",
+    "question": "“Buyuk kelajagimizni mard va oliyjanob xalqimiz bilan quramiz” asari muallifi kim?",
+    "options": [
+      "SH.M.Mirziyoyev",
+      "I.A.Karimov",
+      "I.Xaqqul",
+      "A.Oripov"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_118",
+    "question": "O’zbekiston Respublikasi milliy valyuta - so’m qachon muomalaga kiritilgan?",
+    "options": [
+      "1994 yil 1 iyul",
+      "1992 17 oktabr",
+      "1997 yil 1 dekabr",
+      "1989 yil 12 sentabr"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_119",
+    "question": "O’zbekiston Respublikasi Davlat Konstitutsiyasi qabul qilingan kundan 2 kun o'tib qanday kunni nishonlaymiz?",
+    "options": [
+      "O’zbekiston Respublikasi Davlat madhiyasi qabul qilingan kunni",
+      "O’zbekiston Respublikasi Davlat gerbi qabul qilingan kunni",
+      "O’zbekiston Respublikasi Davlat bayrog’i qabul qilingan kunni",
+      "“Yoshlar kuni”"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_120",
+    "question": "Shavkat Mirziyoyev tomonidan ijtimoiy, ma’naviy-ma’rifiy sohalardagi sa’y-harakatlarni tizimli asosda yo’lga qo’yish bo’yicha nechta muhim tashabbus tuzilgan?",
+    "options": [
+      "5 ta",
+      "4 ta",
+      "8 ta",
+      "7 ta"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_121",
+    "question": "Nechanchi tashabbus xotin-qizlarni ish bilan ta’minlash masalalarini nazarda tutadi?",
+    "options": [
+      "5-tashabbus",
+      "4-tashabbus",
+      "1-tashabbus",
+      "3-tashabbus"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_122",
+    "question": "Mamlakatimizda “Yoshlar kuni” qaysi sanada nishonlanadi?",
+    "options": [
+      "30-iyun",
+      "1 aprel",
+      "20 mart",
+      "1 may"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_123",
+    "question": "”Afsuski, yurtimiz tarixini o‘rganishda o‘tgan davrlarda arxeologik tadqiqotlar etarli darajada olib borilmadi. Shuning uchun Fanlar akademiyasining Arxeologiya va San’atshunoslik institutlari faoliyatini, oliy o‘quv yurtlari va muzeylardagi arxeologik izlanishlarni chet ellik hamkorlar bilan birga tashkil etish zarur” fikr muallifi kim?",
+    "options": [
+      "SH.M.Mirziyoyev",
+      "I.A.Karimov",
+      "A.Temur",
+      "A.Oripov"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_124",
+    "question": "“O’zbekiston Respublikasi “Mustaqillik deklaratsiya”si qanday hujjat vazifasini o’tadi.",
+    "options": [
+      "Konstitutsiya vazifasini",
+      "Oliy Konstitutsiyaviy sudlar faoliyatini muvofiqlashtiruvchi hujjat vazifasini",
+      "Inson xuquqlarini tartibga soluvchi hujjat vazifasini",
+      "Ozbekiston Respublikasi qononuni va qonunosti hujjatlari vazifasini."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_125",
+    "question": "O‘zbekiston Respublikasining BMT a’zoligiga qabul qilingan sanani aniqlang",
+    "options": [
+      "1992 yil 2-mart",
+      "1990 yil 2-mart",
+      "1991 yil 22-mart",
+      "a’zo bo’lmagan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_126",
+    "question": "Mamlakatimizda qachondan boshlab “O’lim” jazosi bekor qilindi.",
+    "options": [
+      "2008 yildan boshlab",
+      "2006 yildan boshlab",
+      "2007 yildan boshlab",
+      "2010 yildan boshlab"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_127",
+    "question": "«O‘zbekiston Respublikasi 1991 yildan 2016 yilga qadar» qanday strategiya asosida rivojlanib bordi.",
+    "options": [
+      "O`zbek modeli",
+      "Harakarlar strategiyasi",
+      "Yangi Taraqqiyot dasturi",
+      "Yangi Ozbekiston yangicha dunyoqarash konsepsiyasi."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_128",
+    "question": "SH.M.Mirziyoyev O’zbekiston Respublikasi Prezidenligiga nomzod vakil sifatida qaysi partiya dasturini himoya qilib chiqdi.",
+    "options": [
+      "O’z Lidep",
+      "XDP",
+      "Adolat sotsial",
+      "Eko partiya"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_129",
+    "question": "1992 yil Prezident Farmoni bilan...................................umumxalq bayrami deb e’lon qilindi. 2018 yildan boshlab, bu bayram kunlari uchun 3 kun nishonlash imkoniyati yaratildi",
+    "options": [
+      "Ramazon va Qurbon hayit kunlari",
+      "Yangi yil bayrami",
+      "Muzeylar kuni",
+      "Navro’z bayrami"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_130",
+    "question": "Yurtimizda qancha millat va elatlar istiqomat qilishadi",
+    "options": [
+      "130 dan ortiq",
+      "100 dan ortiq",
+      "120 dan ortiq",
+      "150 dan ortiq"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_131",
+    "question": "2023 yil 9 iyulda",
+    "options": [
+      "O’zbekiston Respublikasi Prezidentligiga saylov bo’lib o’tdi",
+      "O’zbekiston Respublikasi Konstitutsiyasi qabul qilindi",
+      "Oliy Majlis faoliyati muvofiqlashtirildi",
+      "Yoshlar masalalari bo’yicha kopsepsiya qabul qilindi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_132",
+    "question": "Davlatchiligimiz tarixida muhim rol o‘ynagan, davlat tuzumi va boshqarish tizimining takomillashuvida kimning davlati alohida ahamiyat kasb etadi",
+    "options": [
+      "Amir Temur davlati",
+      "To’maris tuzgan davlat",
+      "Aleksandr Makedonskiy davlati",
+      "Xorazmshoxlar davlati"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_133",
+    "question": "Oliy Majlis Qonunni ijro etish palatsi tarkibini ko’rsating.",
+    "options": [
+      "Quyi palata",
+      "Yuqori palata",
+      "Vazirlar Maxkamasi",
+      "Oliy hokimiyat organi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_134",
+    "question": "1983 yil sentyabrda SSSR Bosh prokurori A.Rekunkov topshirig‘iga ko‘ra, SSSR Prokuraturasining alohida muhim ishlar bo‘yicha tergovchisiT.Gdlyan boshchiligida mamlakatning turli mintaqalaridan to‘plangan 200 kishidan iborat tergov guruhi tuzilib, O’zbekistonda to’qib chiqarilgan qaysi jinoiy ishni boshlaydi",
+    "options": [
+      "“Paxta ishi”, “O’zbeklar ishi”",
+      "Millatchilarga qarshi",
+      "\"Sotsializm mustahkamlanib borgan sari sinfiy kurash keskinlashib boradi\"",
+      "Poraxo’rlikka qarshi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_135",
+    "question": "O‘zbekiston Respublikasi Davlat gerbi Oliy kengashning qachon qabul qilingan?",
+    "options": [
+      "1992 yil 2 iyul",
+      "1992 yil 8 dekabr",
+      "1992 yil 10 dekabr",
+      "1991 yil 18 noyabr"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_136",
+    "question": "O’zbekiston Respublikasining madhiyasini kim bastalagan.",
+    "options": [
+      "M.Burxonov",
+      "A.Oripov",
+      "N.Usmon",
+      "M.Yusuf"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_137",
+    "question": "O‘zbekiston Respublikasi Konstitutsiyasining 121-moddasiga ko‘ra hokimlarning vakolat muddati necha yil..",
+    "options": [
+      "5 yil",
+      "8 yil",
+      "3 yil",
+      "6 yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_138",
+    "question": "1991-yili qaysi partiya ta'sis etildi.",
+    "options": [
+      "XDP",
+      "Fidokorlar",
+      "Milliy tiklanish",
+      "Adolat"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_139",
+    "question": "1996-yil kimning 660 yilligi keng miqyosda nishonlandi.",
+    "options": [
+      "A.Temur",
+      "ANavoiy",
+      "M. Yusuf",
+      "M.Ulugbek"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_140",
+    "question": "Mamlakatimizda 2023 yil 30 aprel kuni qanday tarixiy voqea yuz berdi.",
+    "options": [
+      "Referendum o’tkazilib yangi taxrirdagi konstitutsiya xalq ommasi e’tiboriga taqdim qilindi.",
+      "O’zbekiston Respublikasi Prezidentligiga saylov o’tkazildi.",
+      "Oliy Majlis deputatlari vakolatlari qayta ko’rib chiqilib kengaytirildi.",
+      "Ozbekiston Respublikasi “Yoshlar to’grisida” gi qonun keng jamoatchilik e’tiboriga havola qilindi."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_141",
+    "question": "Harakatlar strategiyasining to’rtinchi ustuvor yo’nalishi quyidagi qaysi javobda keltirilgan?",
+    "options": [
+      "Ijtimoiy sohani rivojlantirish",
+      "Davlat va jamiyat qurilish tizimini takomillashtirish",
+      "Iqtisodiyotni rivojlantirish va liberallashtirish",
+      "Qonun ustuvorligini ta’minlash va sud-huquq tizimini yanada isloh qilish"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_142",
+    "question": "“Harakatlar strategiyasidan — Taraqqiyot strategiyasi sari” tamoyili O‘zbekiston taraqqiyotining qaysi davrlarini ko‘zda tutadi?",
+    "options": [
+      "2022-2026 yillar",
+      "2017-2021 yillar",
+      "2016-2017 yillar",
+      "2016-2022 yillar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_143",
+    "question": "1991 yil 18 noyabrda O’zbekiston Respublikasining qaysi davlat ramzi qabul qilingan edi?",
+    "options": [
+      "davlat bayrog’i",
+      "davlat gerbi",
+      "davlat madhiyasi",
+      "Konstitutsiya"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_144",
+    "question": "1992 yil 10 dekabrda O’zbekiston Respublikasining qaysi davlat ramzi qabul qilingan edi?",
+    "options": [
+      "davlat madhiyasi",
+      "davlat gerbi",
+      "Konstitutsiya",
+      "davlat bayrog’i"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_145",
+    "question": "O’zbekistonda “O’zbek tiliga davlat tili maqomini berish to’g’risida”gi Qonun qachon qabul qilingan edi?",
+    "options": [
+      "1989 yil 21 oktyabrda",
+      "1990 yil 20 iyunda",
+      "1991 yil 18 noyabrda",
+      "1990 yil 24 martda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_146",
+    "question": "Shavkat Mirziyoyev tomonidan ijtimoiy, ma’naviy-ma’rifiy sohalardagi sa’y-harakatlarni tizimli asosda yo’lga qo’yish bo’yicha nechta muhim tashabbus tuzilgan?",
+    "options": [
+      "5 ta",
+      "4 ta",
+      "8 ta",
+      "7 ta"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_147",
+    "question": "Quyidagi qaysi voqea oldin sodir bo’lgan?",
+    "options": [
+      "Davlat bayrog’ini qabul qilinishi",
+      "Konstitutsiyaning qabul qilinishi",
+      "Mustaqilik deklaratsiyasi qabul qilinishi",
+      "Davlat madhiyasi qabul qilinishi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_148",
+    "question": "Yurtimizda Imom al-Buxoriyning 1125, al-Farg’oniyning 1200 yillik yubileylari qachon nishonlangan edi?",
+    "options": [
+      "1996 yilda",
+      "2000 yilda",
+      "1998 yilda",
+      "2001 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_149",
+    "question": "Toshkentda Amir Temur haykali qachon ochilgan edi?",
+    "options": [
+      "1993 yilda",
+      "1991 yilda",
+      "1996 yilda",
+      "1995 yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_150",
+    "question": "1991 yilda yurtimizda qaysi allomaning 550 yilligi nishonlangan edi?",
+    "options": [
+      "Alisher Navoiy",
+      "Bobur",
+      "Mirzo Ulug’bek",
+      "Farg’oniy"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_151",
+    "question": "O’zbekiston Konstitutsiyasi ...",
+    "options": [
+      "bo’lim, bob, moddalarga bo’lingan",
+      "bob, bo’lim, moddalarga bo’lingan",
+      "modda, bo’lim va boblarga bo’lingan",
+      "modda, bob va bo’limlarga bo’lingan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_152",
+    "question": "O’zbekiston Konstitutsiyasining kirish qismi qanday nomlanadi?",
+    "options": [
+      "So’z boshi",
+      "Muqaddima",
+      "Asosnoma",
+      "Referendum"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_153",
+    "question": "Kimlar O’zbekiston fuqorolari hisoblanadi:",
+    "options": [
+      "millatidan qat’iy nazar O’zbekistonda doimiy istiqomat qiladiganlar",
+      "O’zbekiston xududida 5 yildan ortiq yashaganlar",
+      "faqat o‘zbeklar",
+      "18 yoshdan oshganlar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_154",
+    "question": "O’zbekiston Qurolli Kuchlarining Oliy Bosh Qo‘mondoni kim:",
+    "options": [
+      "Prezident",
+      "Oliy Majlis raisi",
+      "Bosh vazir",
+      "Mudofaa vaziri"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_155",
+    "question": "“Mudofaa toʻgʻrisida”gi Oʻzbekiston Respublikasi Qonuniga qabul qilingan edi?",
+    "options": [
+      "1992-yil 3-iyulda qabul qilingan",
+      "1995-yil 9-iyulda qabul qilingan",
+      "1997-yil 29-avgustda qabul qilingan",
+      "1991-yil 3-mayda qabul qilingan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_156",
+    "question": "1992-yil 3-iyulda qabul qilingan “Mudofaa toʻgʻrisida”gi Oʻzbekiston Respublikasi Qonuniga yangi tahririga oʻzgartishlar va qoʻshimchalar kiritish haqidagi Oʻzbekiston Respublikasining Qonuni bilan qachon tasdiqlangan edi?",
+    "options": [
+      "2001-yil 11-mayda",
+      "1997-yil 29-avgustda",
+      "1999-yil 3-aprelda",
+      "2007-yil 17-aprelda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_157",
+    "question": "Qachon “Qishloqda yashovchi har bir oilani tomorqa bilan ta’minlash, ularga yakka tartibda uy-joy qurish uchun barcha sharoitlarni yaratib berish haqida” qaror qabul qilindi?",
+    "options": [
+      "1989 - yil 17 avgustda",
+      "1990 - yil 1 noyabrga",
+      "1999-yil 3-aprelda",
+      "1990 - yil 28-iyulda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_158",
+    "question": "Qachon Respublika „Ma’naviyat va ma’rifat“ jamoatchilik markazi huzurida „Oltin meros“ xalqaro xayriya jamg‘armasi tuzildi.?",
+    "options": [
+      "1996- yil yanvarda",
+      "1994 - yil 1 noyabrga",
+      "1998-yil 3-aprelda",
+      "1992- yil 28-iyulda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_159",
+    "question": "YUNESKO qarori bilan 1996-yil aprelda Parijda mashhur davlat arbobi ………… tavalludining 660 yilligiga bag‘ishlangan bir haftalik xalqaro tantanalar bo‘lib o‘tdi. Nuqtalar o’rnidagi shaxs ismini toping?",
+    "options": [
+      "Amir Temur",
+      "Mirzo Ulug’bek",
+      "Zaxriddin Muxammad Bobur",
+      "Alisher Navoiy"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_160",
+    "question": "Birinchi Prezident Islom Karimov tashabbusi bilan Toshkent shahrining Bo‘zsuv kanali bo‘yida qatag‘on davri qurbonlari xotirasini abadiylashtirish maqsadida “Shahidlar xotirasi” yodgorlik majmuyi bunyod etildi va uning ochilish marosimi 2000 - yil 12- may kuni bo‘lib o‘tdi. Mazkur majmua qoshida “Qatag‘on qurbonlari xotirasi“ muzeyi qurilib qachon foydalanishga topshirildi?",
+    "options": [
+      "2002-yil 27 –avgust kuni",
+      "2007-yil 27 –mart kuni",
+      "2008-yil 23-aprelda",
+      "2002- yil 28-iyulda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_161",
+    "question": "Qachon O‘zbekiston Respublikasi poytaxti Toshkent shahrining 2200 yilligiga bag‘ishlangan tantanali marosim o‘tkazildi?",
+    "options": [
+      "2009 yil",
+      "1996-yil",
+      "1999-yil",
+      "2016-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_162",
+    "question": "Termiz shahrining 2500 yillik yubileyi qachon nishonlandi?",
+    "options": [
+      "2002 yil",
+      "1996-yil",
+      "1997-yil",
+      "2014-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_163",
+    "question": "Xorazm Ma’mun akademiyasining 1000 yilligi nishonlandi.",
+    "options": [
+      "2006 yil",
+      "1999-yil",
+      "1997-yil",
+      "2017-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_164",
+    "question": "Marg‘ilon shahrining 2000 - yillik yubileyi o‘tkazildi.",
+    "options": [
+      "2007 yil",
+      "1994-yil",
+      "1997-yil",
+      "2015-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_165",
+    "question": "O’zbekiston Konstitutsiyasida davlatimizning nomi qanday ataladi:",
+    "options": [
+      "O’zbekiston Respublikasi",
+      "O’zbekiston Xalq Demokratik Respublikasi",
+      "O’zbekiston Demokratik Respublikasi",
+      "O’zbekiston Xalk Respublikasi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_166",
+    "question": "Harakatlar strategiyasi qachon Prezident tomonidan tasdiqlandi?",
+    "options": [
+      "2017-yil 7-fevral",
+      "2016-yil 7-fevral",
+      "2016-yil 8-fevral",
+      "2017-yil 6-dekabr"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_167",
+    "question": "“O’zbekiston Respublikasini yanada rivojlantirish bo’yicha harakatlar strategiyasi to’g’risida”gi farmoni nechanchi yillarga mo’ljallangan dastur?",
+    "options": [
+      "2017-2021 yillar",
+      "2018-2021 yillar",
+      "2017-2030 yillar",
+      "2017-2025 yillar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_168",
+    "question": "2016 yil 4-dekabrda bo‘lib o‘tgan Prezident saylovlarida SH.M.Mirziyoyev qaysi partiyadan nomzod sifatida ko‘rsatilgan edi?",
+    "options": [
+      "O‘zbekiston Liberal-demokratik partiyasidan",
+      "Xalq demokratik partiyasidan",
+      "Adolat sotsial-demokratik partiyasidan",
+      "Milliy tiklanish partiyasidan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_169",
+    "question": "Yangi O’zbekistonning taraqqiyot strategiyasi nechta maqsaddan iborat?",
+    "options": [
+      "100",
+      "98",
+      "90",
+      "120"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_170",
+    "question": "1992 yil 2 martda –...",
+    "options": [
+      "O‘zbekiston BMTga qabul qilindi.",
+      "Mustaqil davlatlar hamdo‘stligini tuzish haqidagi shartnoma imzolandi.",
+      "Frantsiyada O‘zbekiston madaniyati kunlari ochildi.",
+      "Mustaqil davlatlar hamdo‘stligini tuzish haqidagi shartnoma bekor qilindi."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_171",
+    "question": "O`zbekistonda qachondan boshlab Prezidentlik joriy etilgan?",
+    "options": [
+      "1990 yil 24 mart",
+      "1991 yil 24 may",
+      "1990 yil 31 avgust",
+      "1992 yil 29 avgust"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_172",
+    "question": "O’zbekistonda yoshlar kuni qaysi sanada nishonlanadi?",
+    "options": [
+      "30- iyun",
+      "21-dekabr",
+      "21-oktyabr",
+      "10-fevral"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_173",
+    "question": "O’zbekiston fuqarolari necha yoshdan Oliy Majlisga saylanishlari mumkin:",
+    "options": [
+      "25 yoshdan",
+      "18 yoshdan",
+      "23 yoshdan",
+      "21 yoshdan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_174",
+    "question": "O’zbekiston Konstitutsiyasida davlatimizning nomi qanday ataladi:",
+    "options": [
+      "O’zbekiston Respublikasi",
+      "O’zbekiston Xalq Demokratik Respublikasi",
+      "O’zbekiston Demokratik Respublikasi",
+      "O’zbekiston Xalk Respublikasi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_175",
+    "question": "“O’zbekiston Respublikasi “Mustaqillik deklaratsiya”si qanday hujjat vazifasini o’tadi.",
+    "options": [
+      "Konstitutsiya vazifasini",
+      "Oliy Konstitutsiyaviy sudlar faoliyatini muvofiqlashtiruvchi hujjat vazifasini",
+      "Inson xuquqlarini tartibga soluvchi hujjat vazifasini",
+      "Ozbekiston Respublikasi qononuni va qonunosti hujjatlari vazifasini."
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_176",
+    "question": "O‘zbekiston Respublikasida Saylovlar kim tomonidan tashkil qilinadi?",
+    "options": [
+      "Markaziy saylov komissiyasi tomonidan",
+      "Prezident tomonidan",
+      "Oliy Majlis tomonidan",
+      "Fuqarolar yig’inlari tomonidan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_177",
+    "question": "O‘zbekiston Respublikasida necha yoshga to’lgan shaxslar saylash huquqiga ega?",
+    "options": [
+      "18",
+      "16",
+      "21",
+      "25"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_178",
+    "question": "1992 yil 10 dekabrda O’zbekiston Respublikasining qaysi davlat ramzi qabul qilingan edi?",
+    "options": [
+      "davlat madhiyasi",
+      "davlat gerbi",
+      "Konstitutsiya",
+      "davlat bayrog’i"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_179",
+    "question": "O‘zbekiston Respublikasi Vazirlar Mahkamasining «Amir Temur tavalludining 660 yilligini nishonlash to‘g‘risida»gi qaroriga asosan, nechanchi yilda sohibqiron Amir Temurning 660 yilligi tantanalari o‘tkazildi?",
+    "options": [
+      "1996- yilda",
+      "1993- yilda",
+      "1992- yilda",
+      "1994- yilda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_180",
+    "question": "O’zbekiston Konstitutsiyasining kirish qismi qanday nomlanadi?",
+    "options": [
+      "So’z boshi",
+      "Muqaddima",
+      "Asosnoma",
+      "Referendum"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_181",
+    "question": "“O’zbekiston Respublikasini yanada rivojlantirish bo’yicha harakatlar strategiyasi to’g’risida”gi farmoni nechanchi yillarga mo’ljallangan dastur?",
+    "options": [
+      "2017-2021 yillar",
+      "2018-2021 yillar",
+      "2017-2030 yillar",
+      "2017-2025 yillar"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_182",
+    "question": "O’zbekiston Respublikasining madhiyasini kim bastalagan.",
+    "options": [
+      "M.Burxonov",
+      "A.Oripov",
+      "N.Usmon",
+      "M.Yusuf"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_183",
+    "question": "Hozirgi kunda O’zbekistonda nechta siyosiy partiya faoliyat yuritmoqda?",
+    "options": [
+      "5 ta",
+      "6 ta",
+      "4 ta",
+      "3 ta"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_184",
+    "question": "Qachondan boshlab Oliy Majlisimiz ikki palatali parlament sifatida o’z faoliyatini boshladi?",
+    "options": [
+      "1995-yil",
+      "2005-yil",
+      "2004-yil",
+      "2003-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_185",
+    "question": "O’zbekistonda yoshlar kuni qaysi sanada nishonlanadi?",
+    "options": [
+      "30- iyun",
+      "21-dekabr",
+      "21-oktyabr",
+      "10-fevral"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_186",
+    "question": "Mustaqil O’zbekiston Respublikasida birinchi muqobil prezidentlik saylovlari qachon bo’lib o’tgan edi?",
+    "options": [
+      "1991 yil 29 dekabrda",
+      "1991 yil 31 avgustda",
+      "1990 yil 24 martda",
+      "1991 yil 12 martda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_187",
+    "question": "Yangi O’zbekistonning taraqqiyot strategiyasi nechta ustuvor yo’nalishdan iborat?",
+    "options": [
+      "7",
+      "8",
+      "6",
+      "5"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_188",
+    "question": "O'zbekiston 1992-yil fevral oyida dunyoda tinchlikni mustahkamlash, inson huquqlarini himoya qilish bo'yicha katta tadbirlarni amalga oshirayotgan qaysi nufuzli xalqaro tashkilotga a’zo bo’ldi.",
+    "options": [
+      "Yevropada Xavfsizlik va hamkorliklik tashkilotiga a’zo bo'lib kirdi.",
+      "BRICS",
+      "Shanxay xamkorlik tashkiloti",
+      "Mustaqil Davlatlar Xamdostligi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_189",
+    "question": "O’zbekiston 1991 yil 21-martda qaysi tashkilotga a’zo bo’ldi.",
+    "options": [
+      "Yevropada Xavfsizlik va hamkorliklik tashkilotiga a’zo bo'lib kirdi.",
+      "BMT",
+      "Shanxay xamkorlik tashkiloti",
+      "Mustaqil Davlatlar Xamdostligi"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_190",
+    "question": "1992 yil 10 dekabrda O’zbekiston Respublikasining qaysi davlat ramzi qabul qilingan edi?",
+    "options": [
+      "davlat madhiyasi",
+      "davlat gerbi",
+      "Konstitutsiya",
+      "davlat bayrog’i"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_191",
+    "question": "“Mudofaa toʻgʻrisida”gi Oʻzbekiston Respublikasi Qonuniga qabul qilingan edi?",
+    "options": [
+      "1992-yil 3-iyulda qabul qilingan",
+      "1995-yil 9-iyulda qabul qilingan",
+      "1997-yil 29-avgustda qabul qilingan",
+      "1991-yil 3-mayda qabul qilingan"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_192",
+    "question": "1992-yil 3-iyulda qabul qilingan “Mudofaa toʻgʻrisida”gi Oʻzbekiston Respublikasi Qonuniga yangi tahririga oʻzgartishlar va qoʻshimchalar kiritish haqidagi Oʻzbekiston Respublikasining Qonuni bilan qachon tasdiqlangan edi?",
+    "options": [
+      "2001-yil 11-mayda",
+      "1997-yil 29-avgustda",
+      "1999-yil 3-aprelda",
+      "2007-yil 17-aprelda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_193",
+    "question": "Qachon “Qishloqda yashovchi har bir oilani tomorqa bilan ta’minlash, ularga yakka tartibda uy-joy qurish uchun barcha sharoitlarni yaratib berish haqida” qaror qabul qilindi?",
+    "options": [
+      "1989 - yil 17 avgustda",
+      "1990 - yil 1 noyabrga",
+      "1999-yil 3-aprelda",
+      "1990 - yil 28-iyulda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_194",
+    "question": "Qachon Respublika „Ma’naviyat va ma’rifat“ jamoatchilik markazi huzurida „Oltin meros“ xalqaro xayriya jamg‘armasi tuzildi.?",
+    "options": [
+      "1996- yil yanvarda",
+      "1994 - yil 1 noyabrga",
+      "1998-yil 3-aprelda",
+      "1992- yil 28-iyulda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_195",
+    "question": "YUNESKO qarori bilan 1996-yil aprelda Parijda mashhur davlat arbobi ………… tavalludining 660 yilligiga bag‘ishlangan bir haftalik xalqaro tantanalar bo‘lib o‘tdi. Nuqtalar o’rnidagi shaxs ismini toping?",
+    "options": [
+      "Amir Temur",
+      "Mirzo Ulug’bek",
+      "Zaxriddin Muxammad Bobur",
+      "Alisher Navoiy"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_196",
+    "question": "Birinchi Prezident Islom Karimov tashabbusi bilan Toshkent shahrining Bo‘zsuv kanali bo‘yida qatag‘on davri qurbonlari xotirasini abadiylashtirish maqsadida “Shahidlar xotirasi” yodgorlik majmuyi bunyod etildi va uning ochilish marosimi 2000 - yil 12- may kuni bo‘lib o‘tdi. Mazkur majmua qoshida “Qatag‘on qurbonlari xotirasi“ muzeyi qurilib qachon foydalanishga topshirildi?",
+    "options": [
+      "2002-yil 27 –avgust kuni",
+      "2007-yil 27 –mart kuni",
+      "2008-yil 23-aprelda",
+      "2002- yil 28-iyulda"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_197",
+    "question": "Qachon O‘zbekiston Respublikasi poytaxti Toshkent shahrining 2200 yilligiga bag‘ishlangan tantanali marosim o‘tkazildi?",
+    "options": [
+      "2009 yil",
+      "1996-yil",
+      "1999-yil",
+      "2016-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_198",
+    "question": "Termiz shahrining 2500 yillik yubileyi qachon nishonlandi?",
+    "options": [
+      "2002 yil",
+      "1996-yil",
+      "1997-yil",
+      "2014-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_199",
+    "question": "Xorazm Ma’mun akademiyasining 1000 yilligi nishonlandi.",
+    "options": [
+      "2006 yil",
+      "1999-yil",
+      "1997-yil",
+      "2017-yil"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "yt_200",
+    "question": "Marg‘ilon shahrining 2000 - yillik yubileyi o‘tkazildi.",
+    "options": [
+      "2007 yil",
+      "1994-yil",
+      "1997-yil",
+      "2015-yil"
+    ],
+    "answer": 0
+  }
+];
+    // &lt; &gt; &amp; belgilarini oddiy matnga aylantirish
+    const decode = t => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+    const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    QUESTIONS.forEach((q, idx) => {
+      q.num = q.num || (idx + 1);
+      q.q = decode(q.q || q.question || "");
+      q.options = (q.options || []).map(decode);
+      q.correct = (typeof q.correct === "number") ? q.correct : (typeof q.answer === "number" ? q.answer : 0);
+      q.exp = decode(q.exp || q.options[q.correct] || "");
+      q.hint = decode(q.hint || "");
+    });
+    // Variantlar tartibini har safar aralashtirish
+    function shuffleOptions(q) {
+      const list = q.options.map((text, i) => ({ text, ok: i === q.correct }));
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return { ...q, options: list.map(o => o.text), correct: list.findIndex(o => o.ok) };
+    }
+    const MISTAKES_KEY = "err_yt_v1";
+    let quizList = [], currentIndex = 0, correctCount = 0, wrongCount = 0, answered = false;
+    const $ = id => document.getElementById(id);
+
+    const LANG_LABELS = { uz: "O‘zbekcha", ru: "Русский", en: "English" };
+    let currentLang = "uz";
+    const trCache = {};
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      translateCurrentQuestion();
+    }
+
+    async function translateText(text, target) {
+      const key = target + "::" + text;
+      if (trCache[key]) return trCache[key];
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${target}&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const out = data[0].map(x => x[0]).join("");
+      trCache[key] = out;
+      return out;
+    }
+
+    async function translateCurrentQuestion() {
+      const trBox = document.getElementById("tr-box");
+      if (!trBox || !window.currentItem) return;
+      if (currentLang === "uz") {
+        trBox.classList.remove("show");
+        return;
+      }
+      trBox.classList.add("show");
+      trBox.textContent = `🌐 ${LANG_LABELS[currentLang]} tarjima yuklanmoqda...`;
+      try {
+        const item = window.currentItem, lang = currentLang;
+        const qTr = await translateText(item.q, lang);
+        const optsTr = await Promise.all(item.options.map(o => translateText(o, lang)));
+        if (item !== window.currentItem || lang !== currentLang) return; // eskirgan tarjima
+        trBox.innerHTML = `<strong>🌐 ${LANG_LABELS[currentLang]}:</strong> ${esc(qTr)}<br><small style="color:#93c5fd;">${optsTr.map((o, i) => `(${["A","B","C","D"][i]}) ${esc(o)}`).join(" · ")}</small>`;
+      } catch {
+        trBox.textContent = "🌐 Tarjima xizmatiga ulanib bo‘lmadi (internetni tekshiring).";
+      }
+    }
+
+    function getMistakes() { try { return JSON.parse(localStorage.getItem(MISTAKES_KEY) || "[]"); } catch { return []; } }
+    function saveMistakes(a) { localStorage.setItem(MISTAKES_KEY, JSON.stringify([...new Set(a)])); updateMistakesUI(); }
+    function updateMistakesUI() {
+      const m = getMistakes();
+      $("mistakes-count").textContent = m.length;
+      $("mistakes-btn").classList.toggle("hidden", m.length === 0);
+      $("clear-mistakes-btn").classList.toggle("hidden", m.length === 0);
+    }
+    function startQuiz(onlyMistakes = false) {
+      if (onlyMistakes) {
+        const ids = getMistakes();
+        quizList = QUESTIONS.filter(q => ids.includes(q.id));
+      } else {
+        quizList = [...QUESTIONS];
+      }
+      if (!quizList.length) return;
+      currentIndex = 0; correctCount = 0; wrongCount = 0;
+      $("start-screen").classList.add("hidden");
+      $("result-screen").classList.add("hidden");
+      $("quiz-screen").classList.remove("hidden");
+      renderQuestion();
+    }
+    function renderQuestion() {
+      answered = false;
+      const item = shuffleOptions(quizList[currentIndex]);
+      window.currentItem = item;
+      $("q-num-badge").textContent = `Savol #${item.num}`;
+      $("question-counter").textContent = `${currentIndex + 1} / ${quizList.length}`;
+      $("score-pill").textContent = `To‘g‘ri: ${correctCount} | Xato: ${wrongCount}`;
+      $("progress-bar").style.width = `${(currentIndex / quizList.length) * 100}%`;
+      $("question-text").textContent = item.q;
+      $("hint-box").classList.remove("show");
+      // Podskazka: 40% hollarda to‘g‘ri, 60% hollarda noto‘g‘ri variantni ko‘rsatadi
+      const wrong = item.options.map((_, i) => i).filter(i => i !== item.correct);
+      const tip = Math.random() < 0.4 ? item.correct : wrong[Math.floor(Math.random() * wrong.length)];
+      $("hint-box").textContent = `💡 Taxmin (40% ishonchli): ${"ABCD"[tip]} variant`;
+      $("explanation-box").classList.remove("show");
+      $("next-btn").disabled = true;
+      $("next-btn").textContent = currentIndex === quizList.length - 1 ? "Natijani ko‘rish →" : "Keyingi savol →";
+      const list = $("options-list"); list.innerHTML = "";
+      const keys = ["A", "B", "C", "D"];
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-key">${keys[idx]}</span><span>${esc(opt)}</span>`;
+        btn.onclick = () => selectAnswer(idx);
+        list.appendChild(btn);
+      });
+      if (currentLang !== "uz") translateCurrentQuestion();
+      else $("tr-box").classList.remove("show");
+    }
+    function selectAnswer(idx) {
+      if (answered) return;
+      answered = true;
+      const item = window.currentItem;
+      const btns = $("options-list").querySelectorAll(".option-btn");
+      btns.forEach(b => b.disabled = true);
+      let m = getMistakes();
+      if (idx === item.correct) {
+        btns[idx].classList.add("correct"); correctCount++;
+        m = m.filter(x => x !== item.id);
+      } else {
+        btns[idx].classList.add("wrong"); btns[item.correct].classList.add("correct");
+        wrongCount++; m.push(item.id);
+      }
+      saveMistakes(m);
+      $("score-pill").textContent = `To‘g‘ri: ${correctCount} | Xato: ${wrongCount}`;
+      $("explanation-box").innerHTML = `<strong>To‘g‘ri javob / Izoh:</strong> ${esc(item.exp)}`;
+      $("explanation-box").classList.add("show");
+      $("next-btn").disabled = false;
+    }
+    function goHome() {
+      $("quiz-screen").classList.add("hidden");
+      $("result-screen").classList.add("hidden");
+      $("start-screen").classList.remove("hidden");
+      updateMistakesUI();
+    }
+    $("start-btn").onclick = () => startQuiz(false);
+    $("mistakes-btn").onclick = () => startQuiz(true);
+    $("clear-mistakes-btn").onclick = () => saveMistakes([]);
+    $("back-btn").onclick = goHome;
+    $("hint-btn").onclick = () => $("hint-box").classList.toggle("show");
+    $("tr-toggle-btn").onclick = () => {
+      if (currentLang === "uz") setLang("ru");
+      else if (currentLang === "ru") setLang("en");
+      else setLang("uz");
+    };
+    $("next-btn").onclick = () => {
+      if (currentIndex < quizList.length - 1) { currentIndex++; renderQuestion(); }
+      else {
+        $("progress-bar").style.width = "100%";
+        $("quiz-screen").classList.add("hidden");
+        $("result-screen").classList.remove("hidden");
+        const pct = Math.round((correctCount / quizList.length) * 100);
+        $("res-correct").textContent = correctCount;
+        $("res-wrong").textContent = wrongCount;
+        $("res-percent").textContent = pct + "%";
+        $("result-msg").textContent = pct >= 80 ? "Zo‘r natija!" : "Xatolar ustida yana bir bor ishlang.";
+      }
+    };
+    $("retry-btn").onclick = () => startQuiz(false);
+    document.addEventListener("keydown", e => {
+      if ($("quiz-screen").classList.contains("hidden")) return;
+      const k = e.key.toLowerCase();
+      if (k === "h") $("hint-box").classList.toggle("show");
+      else if (k === "enter" && !$("next-btn").disabled) { e.preventDefault(); $("next-btn").click(); }
+      else if (["1","2","3","4"].includes(k)) {
+        const idx = parseInt(k, 10) - 1;
+        if (idx < quizList[currentIndex].options.length) selectAnswer(idx);
+      }
+    });
+    updateMistakesUI();
+  </script>
+</body>
+</html>
